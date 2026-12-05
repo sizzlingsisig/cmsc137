@@ -1,0 +1,134 @@
+[
+  {
+    "id": 1,
+    "text": "Name something that gets tangled in a junk drawer.",
+    "options": [
+      {"text": "Charging cables", "points": 36},
+      {"text": "Rubber bands", "points": 25},
+      {"text": "Ball of string", "points": 18},
+      {"text": "Necklaces", "points": 13},
+      {"text": "Measuring tape", "points": 8}
+    ]
+  },
+  {
+    "id": 2,
+    "text": "Name a sound that might wake you up before your alarm.",
+    "options": [
+      {"text": "Barking dog", "points": 34},
+      {"text": "Garbage truck", "points": 27},
+      {"text": "Thunder", "points": 19},
+      {"text": "Crying baby", "points": 12},
+      {"text": "Birdsong", "points": 8}
+    ]
+  },
+  {
+    "id": 3,
+    "text": "Name a topping people reach for at an ice cream bar.",
+    "options": [
+      {"text": "Chocolate syrup", "points": 40},
+      {"text": "Sprinkles", "points": 23},
+      {"text": "Chopped nuts", "points": 17},
+      {"text": "Whipped cream", "points": 11},
+      {"text": "Cherries", "points": 9}
+    ]
+  },
+  {
+    "id": 4,
+    "text": "Name a place people check first when the TV remote disappears.",
+    "options": [
+      {"text": "Between sofa cushions", "points": 36},
+      {"text": "On the coffee table", "points": 25},
+      {"text": "Under a blanket on the bed", "points": 18},
+      {"text": "On the kitchen counter", "points": 13},
+      {"text": "In a toy box", "points": 8}
+    ]
+  },
+  {
+    "id": 5,
+    "text": "Name something guests might bring to a backyard barbecue.",
+    "options": [
+      {"text": "Burgers", "points": 34},
+      {"text": "Potato salad", "points": 27},
+      {"text": "Lemonade", "points": 19},
+      {"text": "Folding chairs", "points": 12},
+      {"text": "Charcoal", "points": 8}
+    ]
+  },
+  {
+    "id": 6,
+    "text": "Name something people do while waiting for popcorn to finish popping.",
+    "options": [
+      {"text": "Pick a movie", "points": 40},
+      {"text": "Melt butter", "points": 23},
+      {"text": "Get a bowl", "points": 17},
+      {"text": "Pour a drink", "points": 11},
+      {"text": "Count the seconds between pops", "points": 9}
+    ]
+  },
+  {
+    "id": 7,
+    "text": "Name something you might build out of sand at the beach.",
+    "options": [
+      {"text": "Castle", "points": 36},
+      {"text": "Turtle", "points": 25},
+      {"text": "Mermaid", "points": 18},
+      {"text": "Volcano", "points": 13},
+      {"text": "Race car", "points": 8}
+    ]
+  },
+  {
+    "id": 8,
+    "text": "Name something a passenger does to pass the time on a long car ride.",
+    "options": [
+      {"text": "Sleep", "points": 34},
+      {"text": "Play a word game", "points": 27},
+      {"text": "Read a book", "points": 19},
+      {"text": "Sing along to music", "points": 12},
+      {"text": "Take photos", "points": 8}
+    ]
+  },
+  {
+    "id": 9,
+    "text": "Name something a magician might pull out of a hat.",
+    "options": [
+      {"text": "Rabbit", "points": 40},
+      {"text": "Dove", "points": 23},
+      {"text": "Silk scarf", "points": 17},
+      {"text": "Bouquet of flowers", "points": 11},
+      {"text": "Playing card", "points": 9}
+    ]
+  },
+  {
+    "id": 10,
+    "text": "Name something people forget to pack for an overnight stay.",
+    "options": [
+      {"text": "Toothbrush", "points": 36},
+      {"text": "Phone charger", "points": 25},
+      {"text": "Pajamas", "points": 18},
+      {"text": "Deodorant", "points": 13},
+      {"text": "Contact lens case", "points": 8}
+    ]
+  },
+  {
+    "id": 11,
+    "text": "Name a smell that makes people stop outside a bakery.",
+    "options": [
+      {"text": "Cinnamon rolls", "points": 34},
+      {"text": "Garlic bread", "points": 27},
+      {"text": "Chocolate brownies", "points": 19},
+      {"text": "Lemon cake", "points": 12},
+      {"text": "Coconut macaroons", "points": 8}
+    ]
+  },
+  {
+    "id": 12,
+    "text": "Name something that gets passed around at family game night.",
+    "options": [
+      {"text": "Dice", "points": 40},
+      {"text": "Deck of cards", "points": 23},
+      {"text": "Snack bowl", "points": 17},
+      {"text": "Score sheet", "points": 11},
+      {"text": "Sand timer", "points": 9}
+    ]
+  }
+]

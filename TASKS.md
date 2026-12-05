@@ -4,7 +4,7 @@ Implementation breakdown of `SPEC.md` v1.0. `SPEC.md` is authoritative; if a
 ticket and the spec disagree, the spec wins. Wire format: `PROTOCOL.md`.
 Coding rules: `AGENTS.md`.
 
-**Status:** 4 / 11 complete
+**Status:** 5 / 11 complete
 
 On completion: change `[ ]` to `[x]`, update the count, and add
 `Done: YYYY-MM-DD`. Keep `.tmp/tasks/survey-showdown/` in sync. A ticket is
@@ -51,13 +51,14 @@ done only when its acceptance criteria and tests pass.
   - Spec: §3.4, §3.5.
   - Done: 2026-12-05
 
-- [ ] **05 — Question bank and startup validation**
+- [x] **05 — Question bank and startup validation**
   - Depends on: `04`
   - Deliverables: `data/questions.json`, `game.py`, `tests/test_game.py`
   - Done when: at least 12 questions with unique ids; 5 options each; points
     sum to 100; loader rejects missing/short/duplicate/bad data with a clear
     error; tests cover valid and invalid files.
   - Spec: §5, §7.
+  - Done: 2026-12-05
 
 ## Server + client
 

@@ -1,5 +1,8 @@
+import json
 import random
+import tempfile
 import unittest
+from pathlib import Path
 
 from game import (
     ANSWER_SECONDS,
@@ -7,6 +10,7 @@ from game import (
     REVEAL_SECONDS,
     Game,
     GameError,
+    load_questions,
 )
 
 
@@ -22,6 +26,76 @@ def make_questions(count: int = 12) -> list[dict]:
         }
         for number in range(1, count + 1)
     ]
+
+
+class QuestionBankTests(unittest.TestCase):
+    def setUp(self) -> None:
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.path = Path(directory.name) / "questions.json"
+
+    def test_shipped_bank_starts_game(self) -> None:
+        path = Path(__file__).resolve().parents[1] / "data" / "questions.json"
+        bank = load_questions(path)
+        game = Game(questions=bank)
+        for name, team in [("Alice", "A"), ("Bob", "B")]:
+            game.join_team(game.add_player(name).id, team)
+        game.start()
+        self.assertEqual(len(game.question_state()["options"]), 5)
+
+    def test_valid_file_preserves_values_and_order(self) -> None:
+        bank = make_questions(13)
+        bank[0].update(id=-1, text="a" * 160)
+        for index, points in enumerate([60, 20, 20, 0, 0]):
+            bank[0]["options"][index].update(text=str(index) * 60, points=points)
+        self.path.write_text(json.dumps(bank), encoding="utf-8")
+        self.assertEqual(load_questions(str(self.path)), bank)
+
+    def test_missing_or_unreadable_content(self) -> None:
+        for content, reason in [(None, "questions.json"), (b"[", "line 1"), (b"\xff", "utf-8")]:
+            with self.subTest(content=content):
+                if content is not None:
+                    self.path.write_bytes(content)
+                with self.assertRaisesRegex(ValueError, reason) as error:
+                    load_questions(self.path)
+                self.assertIn(str(self.path), str(error.exception))
+
+    def test_invalid_bank_files(self) -> None:
+        cases = [
+            ({}, "array"),
+            (make_questions(11), "at least 12"),
+            ([None] + make_questions(11), "question 1 must be an object"),
+        ]
+        for field, value, reason in [
+            ("id", 2, "duplicate id"), ("id", True, "id must be an integer"),
+            ("text", " ", "question 1.text"), ("text", "x" * 161, "question 1.text"),
+            ("options", {}, "5 options"), ("options", [1] * 4, "5 options"),
+            ("options", [1] * 6, "5 options"), ("options", [1] * 5, "option 1 must be an object"),
+        ]:
+            bank = make_questions()
+            bank[0][field] = value
+            cases.append((bank, reason))
+        for field, value, reason in [
+            ("text", "", "option 1.text"), ("text", "x" * 61, "option 1.text"),
+            ("text", " q1  OPTION 1 ", "duplicate option text"),
+            ("points", -1, "nonnegative integer"), ("points", True, "nonnegative integer"),
+            ("points", 30.0, "nonnegative integer"), ("points", 29, "total 100"),
+        ]:
+            bank = make_questions()
+            bank[0]["options"][0][field] = value
+            cases.append((bank, reason))
+        bank = make_questions()
+        del bank[0]["options"][0]["points"]
+        cases.append((bank, "option 1.points"))
+        bank = make_questions()
+        for option in bank[0]["options"]:
+            option["points"] = 20
+        cases.append((bank, "one highest-scoring option"))
+        for number, (bank, reason) in enumerate(cases):
+            with self.subTest(case=number, reason=reason):
+                self.path.write_text(json.dumps(bank), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, reason):
+                    load_questions(self.path)
 
 
 class FakeClock:

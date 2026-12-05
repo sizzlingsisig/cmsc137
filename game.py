@@ -1,13 +1,74 @@
 """Pure lobby and game rules with an injected clock and RNG."""
 
+import json
 import random
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Callable
 
 QUESTIONS_PER_GAME = 7
 ANSWER_SECONDS = 15
 REVEAL_SECONDS = 5
+
+
+def _check_text(value: Any, limit: int, location: str) -> None:
+    if not isinstance(value, str) or not value.strip() or len(value) > limit:
+        raise ValueError(f"{location} must contain nonblank text of 1-{limit} characters")
+
+
+def _validate_bank(bank: Any) -> None:
+    if not isinstance(bank, list):
+        raise ValueError("expected an array of questions")
+    if len(bank) < 12:
+        raise ValueError(f"expected at least 12 questions, found {len(bank)}")
+
+    ids = set()
+    for index, question in enumerate(bank, 1):
+        location = f"question {index}"
+        if not isinstance(question, dict):
+            raise ValueError(f"{location} must be an object")
+        question_id = question.get("id")
+        if type(question_id) is not int:
+            raise ValueError(f"{location}.id must be an integer")
+        if question_id in ids:
+            raise ValueError(f"{location} has duplicate id {question_id}")
+        ids.add(question_id)
+        _check_text(question.get("text"), 160, f"{location}.text")
+        options = question.get("options")
+        if not isinstance(options, list) or len(options) != 5:
+            raise ValueError(f"{location} must have exactly 5 options")
+
+        labels = set()
+        scores = []
+        for number, option in enumerate(options, 1):
+            field = f"{location}, option {number}"
+            if not isinstance(option, dict):
+                raise ValueError(f"{field} must be an object")
+            _check_text(option.get("text"), 60, f"{field}.text")
+            label = " ".join(option["text"].casefold().split())
+            if label in labels:
+                raise ValueError(f"{field} has duplicate option text")
+            labels.add(label)
+            points = option.get("points")
+            if type(points) is not int or points < 0:
+                raise ValueError(f"{field}.points must be a nonnegative integer")
+            scores.append(points)
+        if sum(scores) != 100:
+            raise ValueError(f"{location} points must total 100, found {sum(scores)}")
+        if scores.count(max(scores)) != 1:
+            raise ValueError(f"{location} must have one highest-scoring option")
+
+
+def load_questions(path: str | Path) -> list[dict[str, Any]]:
+    """Read a complete question bank, raising ValueError with the path on failure."""
+    try:
+        with Path(path).open(encoding="utf-8") as source:
+            bank = json.load(source)
+        _validate_bank(bank)
+    except (OSError, ValueError) as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+    return bank
 
 
 class GameError(Exception):

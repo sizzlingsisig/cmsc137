@@ -1,0 +1,33 @@
+{
+  "id": "survey-showdown-08",
+  "seq": "08",
+  "title": "Client connect and lobby screens",
+  "status": "pending",
+  "depends_on": [
+    "06"
+  ],
+  "parallel": true,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "protocol.py",
+    "server.py"
+  ],
+  "acceptance_criteria": [
+    "python client.py shows Connect with IP 127.0.0.1, port 5050, name, Connect button, and error label.",
+    "Connect uses a 5s timeout; success shows Lobby with the roster; failure shows the reason and stays on Connect.",
+    "Lobby groups players by team, highlights the current player, uses blue for A and red for B, and sends join_team from Team A/Team B buttons.",
+    "Reader thread only enqueues parsed messages; Tk polls the queue with after(50ms) and performs all sends on the main thread.",
+    "Two clients can connect, switch teams, and see roster updates; closing the window closes the socket cleanly."
+  ],
+  "deliverables": [
+    "client.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

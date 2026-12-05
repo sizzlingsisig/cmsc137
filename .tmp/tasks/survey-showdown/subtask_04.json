@@ -1,0 +1,34 @@
+{
+  "id": "survey-showdown-04",
+  "seq": "04",
+  "title": "Sudden death, disconnects, and rematch",
+  "status": "completed",
+  "depends_on": [
+    "03"
+  ],
+  "parallel": false,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "acceptance_criteria": [
+    "After question 7, a tie starts one sudden-death question from the unused pool; a second tie ends in a draw (T12).",
+    "A mid-game disconnect removes the player immediately, keeps earned points, and the game continues (T10).",
+    "Reaching zero players on a team ends the game with reason team_empty; zero players overall returns to lobby.",
+    "start from game over resets scores and restarts with current teams; lobby resets and returns to the lobby (T12).",
+    "Fake-clock tests cover game over, sudden death, disconnect, and rematch paths."
+  ],
+  "deliverables": [
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-12-05T07:47:37.581Z",
+  "completion_summary": "Added sudden death, disconnect/team-empty handling, rematch start, and lobby reset; 44 tests pass."
+}

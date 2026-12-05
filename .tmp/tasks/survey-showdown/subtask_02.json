@@ -1,0 +1,33 @@
+{
+  "id": "survey-showdown-02",
+  "seq": "02",
+  "title": "Lobby state and team rules",
+  "status": "completed",
+  "depends_on": [
+    "01"
+  ],
+  "parallel": false,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "protocol.py"
+  ],
+  "acceptance_criteria": [
+    "Game starts in lobby with players, teams, and phase tracked; names and ids are server-owned.",
+    "A team move that makes |A-B| > 1 is rejected with team_full and leaves sizes unchanged (T3).",
+    "start is refused unless both teams have equal size at least 1 and every connected player is assigned (T4).",
+    "A lobby disconnect removes the player and produces updated roster data.",
+    "Fake-clock tests in tests/test_game.py cover team balance and start validation."
+  ],
+  "deliverables": [
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-12-05T07:27:35.342Z",
+  "completion_summary": "Implemented game.py lobby state with server-owned ids/names, balance checks, start validation, and roster updates; tests/test_game.py covers T3-T4."
+}

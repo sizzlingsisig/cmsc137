@@ -1,0 +1,38 @@
+{
+  "id": "survey-showdown-07",
+  "seq": "07",
+  "title": "Server game loop and full game",
+  "status": "pending",
+  "depends_on": [
+    "05",
+    "06"
+  ],
+  "parallel": false,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "game.py",
+    "protocol.py",
+    "data/questions.json",
+    "server.py"
+  ],
+  "acceptance_criteria": [
+    "Console start runs only with valid equal teams; invalid starts print a reason and send no question (T4).",
+    "Game loop is the sole state writer and sole sender of game messages; it broadcasts question with 5 shuffled options and the 15s limit.",
+    "Answers are accepted once per player; duplicate and late answers get already_answered/not_accepting_answers and do not change scores (T7, T8).",
+    "At the deadline the server broadcasts reveal with sorted options, picks, round points, totals, and a 5s countdown, then auto-advances (T5, T6).",
+    "Game over, sudden death, team_empty, zero-player return to lobby, and start/lobby rematch paths match the spec (T9, T10, T12).",
+    "A headless bot can register, join a team, and complete a full game; quit broadcasts server_closing and closes connections."
+  ],
+  "deliverables": [
+    "server.py",
+    "tests/bot.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

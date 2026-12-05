@@ -1,0 +1,35 @@
+{
+  "id": "survey-showdown-09",
+  "seq": "09",
+  "title": "Client question, reveal, and game-over screens",
+  "status": "pending",
+  "depends_on": [
+    "07",
+    "08"
+  ],
+  "parallel": false,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "client.py",
+    "protocol.py",
+    "server.py"
+  ],
+  "acceptance_criteria": [
+    "Question screen shows Question n of 7 or Sudden death, the text, 5 option buttons, and a countdown; a click sends one answer and disables the buttons.",
+    "Reveal screen shows options sorted by points, each player's pick, round points, totals, and the 5s next-in countdown.",
+    "Game-over screen shows Winner/Draw, final scores, and Waiting for host...",
+    "Fatal errors and socket closes return to Connect with the reason; Tk widgets stay on the main thread.",
+    "Four GUI clients complete a 2v2 game and a rematch with fonts/colors per the spec (T5)."
+  ],
+  "deliverables": [
+    "client.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

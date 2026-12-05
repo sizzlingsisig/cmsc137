@@ -1,0 +1,28 @@
+{
+  "id": "survey-showdown-01",
+  "seq": "01",
+  "title": "Protocol framing and send/recv helpers",
+  "status": "completed",
+  "depends_on": [],
+  "parallel": false,
+  "context_files": [
+    "PROTOCOL.md",
+    "SPEC.md",
+    "AGENTS.md"
+  ],
+  "acceptance_criteria": [
+    "protocol.py encodes one JSON object per UTF-8 line and rejects invalid JSON with a distinct error.",
+    "recv returns one message at a time from coalesced reads and buffers messages split across reads.",
+    "A line over 4096 bytes raises the line-too-long error before JSON parsing.",
+    "Sends use a 1s writability check and raise a dead-client error when the peer cannot accept data.",
+    "python -m unittest tests.test_protocol -v passes, covering T1 and T2."
+  ],
+  "deliverables": [
+    "protocol.py",
+    "tests/test_protocol.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-12-05T07:21:03.247Z",
+  "completion_summary": "Implemented protocol.py framing with JSON validation, buffered recv, and 1s send checks; tests/test_protocol.py covers T1-T2."
+}

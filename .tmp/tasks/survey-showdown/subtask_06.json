@@ -1,0 +1,34 @@
+{
+  "id": "survey-showdown-06",
+  "seq": "06",
+  "title": "Server networking and lobby",
+  "status": "pending",
+  "depends_on": [
+    "02"
+  ],
+  "parallel": true,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "protocol.py",
+    "game.py"
+  ],
+  "acceptance_criteria": [
+    "Server accepts multiple TCP clients on --host/--port, spawns one reader thread per client, and enforces the 10s handshake deadline.",
+    "hello validates version and name, sends welcome with server-owned id/team/lobby, and rejects duplicate names (T11).",
+    "join_team enforces balance and broadcasts lobby_state after joins, moves, and lobby disconnects.",
+    "Reader threads only recv/frame/parse/enqueue; all sends and state changes happen on the game loop thread.",
+    "Console status, help, and quit work; unknown commands print a reason without crashing.",
+    "Malformed JSON or an oversized line closes only that connection with a fatal error (T2, T11)."
+  ],
+  "deliverables": [
+    "server.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

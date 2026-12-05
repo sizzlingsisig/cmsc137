@@ -1,0 +1,34 @@
+{
+  "id": "survey-showdown-03",
+  "seq": "03",
+  "title": "Round loop and scoring",
+  "status": "completed",
+  "depends_on": [
+    "02"
+  ],
+  "parallel": false,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "acceptance_criteria": [
+    "A started game samples 7 questions without replacement, keeps 5 options per question, and shuffles presentation order without changing points.",
+    "Each player has one 15s answer window; a second answer is rejected and a missing answer scores 0 (T6, T7, T8).",
+    "Team score adds the chosen option's points per player; teammates may choose the same option and both score.",
+    "Reveal data sorts options by points and includes each player's pick, round points, and total points.",
+    "Fake-clock tests cover the 15s close, 5s reveal, and auto-advance."
+  ],
+  "deliverables": [
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": "2026-12-05T07:36:13.010Z",
+  "completion_summary": "Implemented 7-question sampling, shuffled options, 15s answer window, scoring, 5s reveal, auto-advance, and fake-clock tests."
+}

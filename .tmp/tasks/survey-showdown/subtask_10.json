@@ -1,0 +1,36 @@
+{
+  "id": "survey-showdown-10",
+  "seq": "10",
+  "title": "Headless bot and integration tests",
+  "status": "pending",
+  "depends_on": [
+    "07"
+  ],
+  "parallel": true,
+  "context_files": [
+    "SPEC.md",
+    "PROTOCOL.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "server.py",
+    "game.py",
+    "protocol.py",
+    "tests/bot.py"
+  ],
+  "acceptance_criteria": [
+    "tests/bot.py supports N headless clients with configurable name, team, and answer behavior.",
+    "Integration tests cover T1-T4 and T6-T13 headlessly; T5 is covered by the manual GUI checklist.",
+    "Six bots connect 3v3 and complete a game with no exceptions and consistent final scores (T13).",
+    "Malformed input, disconnects, and late joins leave the server running and other clients unaffected (T9, T11).",
+    "python -m unittest discover -s tests -v passes."
+  ],
+  "deliverables": [
+    "tests/bot.py",
+    "tests/test_integration.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

@@ -1,0 +1,34 @@
+{
+  "id": "survey-showdown-05",
+  "seq": "05",
+  "title": "Question bank and startup validation",
+  "status": "pending",
+  "depends_on": [
+    "04"
+  ],
+  "parallel": false,
+  "context_files": [
+    "SPEC.md",
+    "AGENTS.md"
+  ],
+  "reference_files": [
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "acceptance_criteria": [
+    "data/questions.json has at least 12 questions with unique integer ids and text within 1-160 chars.",
+    "Every question has exactly 5 options, option text within 1-60 chars, and integer points >= 0 summing to 100.",
+    "Each question has one clearly most-popular option and no duplicate meanings.",
+    "The loader rejects missing files, fewer than 12 questions, duplicate ids, wrong option counts, and point sums other than 100 with a clear error.",
+    "Tests cover one valid file and each invalid case."
+  ],
+  "deliverables": [
+    "data/questions.json",
+    "game.py",
+    "tests/test_game.py"
+  ],
+  "agent_id": null,
+  "started_at": null,
+  "completed_at": null,
+  "completion_summary": null
+}

@@ -2,6 +2,7 @@
 
 import errno
 import ipaddress
+import math
 import queue
 import select
 import socket
@@ -47,6 +48,13 @@ def _endpoint(host: str, port: str, name: str) -> tuple[str, int, str]:
     return address, int(port), name
 
 
+def _field(obj: dict, key: str, expected: type):
+    value = obj.get(key)
+    if type(value) is not expected:
+        raise ValueError(f"Invalid server field: {key}.")
+    return value
+
+
 class Client:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
@@ -66,6 +74,11 @@ class Client:
         self.port = tk.StringVar(root, "5050")
         self.name = tk.StringVar(root)
         self.notice = tk.StringVar(root)
+        self.clock_text = tk.StringVar(root)
+        self.phase_end = None
+        self.selected = None
+        self.buttons = []
+        self.sudden = False
         self.body = tk.Frame(root, bg=NAVY, padx=24, pady=16)
         self.body.pack(fill="both", expand=True)
         self._connect_screen()
@@ -156,6 +169,8 @@ class Client:
             pass
         except (ValueError, OSError, protocol.ProtocolError) as exc:
             self._disconnect(str(exc))
+        if self.state in ("question", "reveal"):
+            self._countdown()
         self.timer = self.root.after(50, self._poll)
 
     def _dispatch(self, msg: dict[str, Any]) -> None:
@@ -169,6 +184,9 @@ class Client:
                 self._disconnect(reason)
             else:
                 self.notice.set(reason)
+                if self.state == "question" and msg["code"] in (
+                        "already_answered", "not_accepting_answers"):
+                    self._lock_answers()
         elif kind == "welcome" and self.state == "registering":
             if (type(msg.get("version")) is not int or msg["version"] != 1
                     or type(msg.get("player_id")) is not int or not isinstance(msg.get("name"), str)
@@ -177,8 +195,162 @@ class Client:
             self.player_id = msg["player_id"]
             self._lobby(msg.get("lobby"))
             self.notice.set(f"Joined as {msg['name']}.")
-        elif kind == "lobby_state" and self.state == "lobby":
+        elif kind == "lobby_state" and self.state in ("lobby", "game_over"):
+            if self.state == "game_over":
+                self._clear_round()
+                self.notice.set("")
             self._lobby(msg.get("lobby"))
+        elif kind == "question" and self.state in ("lobby", "reveal", "game_over"):
+            self._question(msg)
+        elif kind == "answer_ack" and self.state == "question":
+            index = _field(msg, "option", int)
+            if index != self.selected:
+                raise ValueError("Unexpected answer acknowledgement.")
+            self.notice.set("Answer accepted.")
+        elif kind == "reveal" and self.state == "question":
+            self._reveal(msg)
+        elif kind == "game_over" and self.state in ("question", "reveal"):
+            self._result(msg)
+        elif kind == "player_left" and self.state in ("question", "reveal", "game_over"):
+            _field(msg, "player_id", int)
+            if msg.get("team") not in ("A", "B"):
+                raise ValueError("Invalid departing player's team.")
+            self.departure.configure(text=f"{_field(msg, 'name', str)} left Team {msg['team']}.")
+
+    def _clear_round(self) -> None:
+        self.phase_end = None
+        self.selected = None
+        self.buttons = []
+        self.sudden = False
+        self.clock_text.set("")
+
+    def _play_screen(self, state, heading):
+        self._clear_round()
+        self.state = state
+        self.notice.set("")
+        self._screen(heading)
+        if state != "game_over":
+            tk.Label(self.body, textvariable=self.clock_text, bg=NAVY, fg=GOLD,
+                     font=self.bold).pack(anchor="e")
+        self.departure = self._label(self.body, "", self.base, MUTED)
+        self.departure.pack(side="bottom", anchor="w")
+        self._status()
+        canvas = tk.Canvas(self.body, bg=PANEL, highlightthickness=0)
+        scroll = tk.Scrollbar(self.body, command=canvas.yview)
+        scroll.pack(side="right", fill="y")
+        canvas.configure(yscrollcommand=scroll.set)
+        canvas.pack(fill="both", expand=True)
+        panel = tk.Frame(canvas, bg=PANEL, padx=12, pady=8)
+        window = canvas.create_window(0, 0, anchor="nw", window=panel)
+        canvas.bind("<Configure>", lambda e: canvas.itemconfigure(window, width=e.width))
+        panel.bind("<Configure>", lambda _: canvas.configure(scrollregion=canvas.bbox("all")))
+        return panel
+
+    def _wrapped(self, widget):
+        widget.configure(anchor="w", justify="left", wraplength=380)
+        widget.pack(fill="x", pady=3)
+        widget.bind("<Configure>", lambda e: widget.configure(wraplength=max(40, e.width - 40)))
+
+    def _question(self, msg):
+        number = _field(msg, "number", int)
+        total = _field(msg, "total", int)
+        sudden = _field(msg, "sudden_death", bool)
+        prompt = _field(msg, "text", str)
+        options = _field(msg, "options", list)
+        limit = _field(msg, "time_limit", int)
+        if (len(options) != 5 or any(type(s) is not str for s in options) or total != 7
+                or limit != 15 or not (number == 8 if sudden else 1 <= number <= total)):
+            raise ValueError("Invalid question from server.")
+        heading = "Sudden death" if sudden else f"Question {number} of {total}"
+        panel = self._play_screen("question", heading)
+        self.number, self.sudden = number, sudden
+        self.phase_end = time.monotonic() + limit
+        self._wrapped(self._label(panel, prompt, (self.base[0], -23, "bold"), WHITE))
+        for index, text in enumerate(options):
+            button = self._button(panel, text, MUTED, lambda i=index: self._answer(i))
+            self.buttons.append(button)
+            self._wrapped(button)
+        self._countdown()
+
+    def _lock_answers(self):
+        for button in self.buttons:
+            button.configure(state="disabled", disabledforeground=NAVY)
+
+    def _countdown(self):
+        seconds = max(0, math.ceil(self.phase_end - time.monotonic()))
+        caption = "Time left" if self.state == "question" else "Next update"
+        display = f"{caption}  ·  {seconds} s"
+        if self.clock_text.get() != display:
+            self.clock_text.set(display)
+            if self.state == "question" and seconds == 0:
+                self._lock_answers()
+                if self.selected is None and not self.notice.get():
+                    self.notice.set("Time’s up.")
+
+    def _answer(self, index):
+        if self.state != "question" or self.selected is not None:
+            return
+        self._countdown()
+        if self.buttons[index]["state"] == "disabled":
+            return
+        self.selected = index
+        self.buttons[index].configure(bg=GOLD)
+        self._lock_answers()
+        try:
+            protocol.send_message(self.sock, {"type": "answer", "option": index})
+            self.notice.set("Answer sent.")
+        except (protocol.ProtocolError, OSError) as exc:
+            self._disconnect(str(exc))
+
+    def _scores(self, panel, totals, rounds=None):
+        row = tk.Frame(panel, bg=PANEL)
+        row.pack(fill="x", pady=8)
+        for team, color in (("A", BLUE), ("B", RED)):
+            score = _field(totals, team, int)
+            text = f"Team {team}\n{score} total"
+            if rounds is not None:
+                text += f"\n+{_field(rounds, team, int)} this round"
+            self._label(row, text, self.bold, color).pack(side="left", expand=True)
+
+    def _reveal(self, msg):
+        sudden = _field(msg, "sudden_death", bool)
+        if (_field(msg, "number", int) != self.number or sudden != self.sudden
+                or _field(msg, "next_in", int) != 5):
+            raise ValueError("Invalid reveal for this question.")
+        options = _field(msg, "options", list)
+        if len(options) != 5 or any(type(row) is not dict for row in options):
+            raise ValueError("Invalid reveal options.")
+        panel = self._play_screen("reveal", "Sudden death results" if sudden else "Survey results")
+        self.sudden = sudden
+        self.phase_end = time.monotonic() + msg["next_in"]
+        self._scores(panel, _field(msg, "total_points", dict), _field(msg, "round_points", dict))
+        for rank, option in enumerate(options, 1):
+            label = _field(option, "text", str)
+            points = _field(option, "points", int)
+            picks = _field(option, "chosen_by", list)
+            if any(type(name) is not str for name in picks):
+                raise ValueError("Invalid player picks.")
+            line = tk.Frame(panel, bg=PANEL)
+            line.pack(fill="x")
+            self._label(line, f"{points} pts", self.bold, GOLD).pack(side="right")
+            self._wrapped(self._label(line, f"{rank}.  {label}", self.bold, WHITE))
+            self._wrapped(self._label(panel, ", ".join(picks) or "No picks", self.base, MUTED))
+        self._countdown()
+
+    def _result(self, msg):
+        winner, reason = msg.get("winner"), msg.get("reason")
+        if winner not in ("A", "B", "draw") or reason not in ("complete", "team_empty"):
+            raise ValueError("Invalid game result.")
+        sudden = self.sudden
+        panel = self._play_screen("game_over", "Game over")
+        heading = "Draw" if winner == "draw" else f"Team {winner} wins!"
+        self._wrapped(self._label(panel, heading, self.title, GOLD))
+        if reason == "team_empty" or sudden:
+            detail = ("A team ran out of players." if reason == "team_empty"
+                      else "After sudden death")
+            self._wrapped(self._label(panel, detail, self.base, MUTED))
+        self._scores(panel, _field(msg, "scores", dict))
+        self.notice.set("Waiting for host…")
 
     def _lobby(self, snapshot: Any) -> None:
         if (not isinstance(snapshot, dict) or not isinstance(snapshot.get("players"), list)
@@ -228,6 +400,7 @@ class Client:
             self._disconnect(str(exc))
 
     def _release(self) -> None:
+        self._clear_round()
         if self.sock is not None:
             try:
                 self.sock.shutdown(socket.SHUT_RDWR)

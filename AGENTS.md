@@ -1,7 +1,7 @@
 # AGENTS.md — Survey Showdown
 
 Two-team TCP survey game. Python 3.10+, standard library only.
-`SPEC.md` defines behavior; `PROTOCOL.md` defines the wire format. Read both before changing either.
+`SPEC.md` defines behavior; `PROTOCOL.md` defines the wire format. `TICKETS.md` defines the tasks Read both before changing either.
 
 ## Commands
 - Server: `python server.py` (default `0.0.0.0:5050`)
@@ -15,15 +15,6 @@ Two-team TCP survey game. Python 3.10+, standard library only.
 - `client.py` — Tkinter UI plus one socket reader thread.
 - `data/questions.json` — question bank.
 - `tests/` — unittest suites and a headless bot.
-- `TASKS.md` — implementation checklist derived from `SPEC.md`; update as tickets complete.
-
-## Tasks
-- `TASKS.md` is the ticket breakdown of `SPEC.md`; the spec is authoritative.
-- Update `TASKS.md` when a ticket completes: check the box, update the status
-  count, and add the completion date.
-- Keep `.tmp/tasks/survey-showdown/` in sync with `TASKS.md`.
-- A ticket is done only when its acceptance criteria and tests pass.
-- Keep completed tickets in the list as the record; do not delete them.
 
 ## Keep it simple
 - Standard library only. No new dependencies, async, frameworks, or generic abstractions. 

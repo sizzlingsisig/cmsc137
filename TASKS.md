@@ -4,7 +4,7 @@ Implementation breakdown of `SPEC.md` v1.0. `SPEC.md` is authoritative; if a
 ticket and the spec disagree, the spec wins. Wire format: `PROTOCOL.md`.
 Coding rules: `AGENTS.md`.
 
-**Status:** 7 / 11 complete
+**Status:** 8 / 11 complete
 
 On completion: change `[ ]` to `[x]`, update the count, and add
 `Done: YYYY-MM-DD`. Keep `.tmp/tasks/survey-showdown/` in sync. A ticket is
@@ -103,7 +103,7 @@ done only when its acceptance criteria and tests pass.
 
 ## Verification
 
-- [ ] **10 — Headless bot and integration tests**
+- [x] **10 — Headless bot and integration tests**
   - Depends on: `07`; can run alongside `08`–`09`
   - Deliverables: `tests/bot.py`, `tests/test_integration.py`
   - Done when: bot supports N clients with configurable name/team/answers;
@@ -111,6 +111,7 @@ done only when its acceptance criteria and tests pass.
     scores; malformed input, disconnects, and late joins do not affect others;
     unittest discovery passes.
   - Spec: §9.
+  - Done: 2026-12-06
 
 - [ ] **11 — README, demo rehearsal, and acceptance pass**
   - Depends on: `09`, `10`

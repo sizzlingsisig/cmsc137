@@ -18,10 +18,14 @@ class Bot:
         host: str,
         port: int,
         name: str,
-        answers: list[int] | None = None,
+        answers: list[int | None] | None = None,
+        team: str | None = None,
     ) -> None:
+        if team not in (None, "A", "B"):
+            raise ValueError("team must be 'A', 'B', or None")
         self.name = name
         self.answers = answers or [0]
+        self.team = None
         self.socket = socket.create_connection((host, port), timeout=5)
         self.socket.settimeout(30)
         self.buffer = bytearray()
@@ -43,6 +47,8 @@ class Bot:
         if welcome.get("type") != "welcome":
             raise BotError(f"expected welcome, received {welcome.get('type')!r}")
         self.player_id = welcome["player_id"]
+        if team is not None:
+            self.join_team(team)
 
     def send(self, message: dict[str, Any]) -> None:
         protocol.send_message(self.socket, message)
@@ -76,15 +82,17 @@ class Bot:
                 None,
             )
             if player is not None and player["team"] == team:
+                self.team = team
                 return
 
-    def answer_question(self, question: dict[str, Any]) -> int:
+    def answer_question(self, question: dict[str, Any]) -> int | None:
         number = question["number"]
         answer = self.answers[min(number - 1, len(self.answers) - 1)]
-        self.send({"type": "answer", "option": answer})
-        with self.condition:
-            self.answers_sent += 1
-            self.condition.notify_all()
+        if answer is not None:
+            self.send({"type": "answer", "option": answer})
+            with self.condition:
+                self.answers_sent += 1
+                self.condition.notify_all()
         return answer
 
     def play_until_game_over(self) -> dict[str, Any]:

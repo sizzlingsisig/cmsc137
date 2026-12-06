@@ -22,9 +22,9 @@ reveals what each choice was worth and who picked it. The host runs the game fro
 | What you can evaluate | Evidence at client revision `030958a` |
 |---|---|
 | Protocol framing, lobby and game rules, scoring, and question-bank validation | Tickets 01–05 are complete. The project includes 12 authored questions. |
-| Connect, Lobby, Question, Reveal, and Game Over screens | Implemented. The client revision baseline had 58 passing automated tests with a Tk display available; the current full suite has 66 tests. |
-| Hosting and multiplayer procedures below | Tickets 06–07 provide the TCP server, lobby, and full game loop; `tests/bot.py` provides a headless client for server tests. The six-bot T1–T13 acceptance and GUI demo remain pending. |
-| Live acceptance | Ticket 08 awaits a two-client lobby check. Ticket 09 awaits a four-client 2v2 game and rematch. The six-bot 3v3 run and final T1–T13 acceptance review also remain outstanding. |
+| Connect, Lobby, Question, Reveal, and Game Over screens | Implemented. The client revision baseline had 58 passing automated tests with a Tk display available; the current full suite has 70 tests. |
+| Hosting and multiplayer procedures below | Tickets 06–07 provide the TCP server, lobby, and full game loop. Ticket 10 adds headless coverage for T1–T4 and T6–T13, including a six-bot 3v3 game; T5 and GUI acceptance remain manual. |
+| Live acceptance | Ticket 08 awaits a two-client lobby check and Ticket 09 awaits a four-client 2v2 game and rematch. The manual GUI checks and final T1–T13 acceptance review remain outstanding. |
 
 ## Quick start
 
@@ -120,6 +120,7 @@ flowchart LR
 | [data/questions.json](data/questions.json) | Survey prompts, options, and point values |
 | [tests/test_game.py](tests/test_game.py) | Question-bank and game-rule tests with a controlled clock |
 | [tests/test_protocol.py](tests/test_protocol.py) | Framing, size limits, and socket behavior |
+| [tests/bot.py](tests/bot.py) / [tests/test_integration.py](tests/test_integration.py) | Configurable headless clients and end-to-end TCP integration tests |
 | [tests/test_client.py](tests/test_client.py) | Client lifecycle, scripted TCP exchanges, and Tk screen tests |
 | [SPEC.md](SPEC.md) / [PROTOCOL.md](PROTOCOL.md) | Authoritative behavior, acceptance scenarios, and frozen v1 message definitions |
 | [AGENTS.md](AGENTS.md) / [TASKS.md](TASKS.md) | Contributor conventions, ticket dependencies, and completion criteria |

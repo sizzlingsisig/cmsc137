@@ -2,7 +2,7 @@
   "id": "survey-showdown-10",
   "seq": "10",
   "title": "Headless bot and integration tests",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [
     "07"
   ],
@@ -30,7 +30,7 @@
     "tests/test_integration.py"
   ],
   "agent_id": null,
-  "started_at": null,
-  "completed_at": null,
-  "completion_summary": null
+  "started_at": "2026-12-06T06:35:41Z",
+  "completed_at": "2026-12-06T06:46:44Z",
+  "completion_summary": "Added configurable team and answer behavior to the headless bot, including abstentions, plus TCP integration tests for framing, oversized clients, zero-score abstentions, late joins, and a deterministic six-bot 3v3 game. Together with the existing protocol, server, and game tests, this provides headless coverage for T1-T4 and T6-T13; all 70 tests pass."
 }

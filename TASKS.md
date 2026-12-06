@@ -4,7 +4,7 @@ Implementation breakdown of `SPEC.md` v1.0. `SPEC.md` is authoritative; if a
 ticket and the spec disagree, the spec wins. Wire format: `PROTOCOL.md`.
 Coding rules: `AGENTS.md`.
 
-**Status:** 5 / 11 complete
+**Status:** 7 / 11 complete
 
 On completion: change `[ ]` to `[x]`, update the count, and add
 `Done: YYYY-MM-DD`. Keep `.tmp/tasks/survey-showdown/` in sync. A ticket is
@@ -62,7 +62,7 @@ done only when its acceptance criteria and tests pass.
 
 ## Server + client
 
-- [ ] **06 — Server networking and lobby**
+- [x] **06 — Server networking and lobby**
   - Depends on: `02`; can run alongside `03`–`05`
   - Deliverables: `server.py`
   - Done when: accept loop and one reader thread per client; 10s handshake;
@@ -70,8 +70,9 @@ done only when its acceptance criteria and tests pass.
     enqueue; console `status`/`help`/`quit`; malformed input closes only the
     offender; T2 and T11 pass.
   - Spec: §2, §4, §5, §8.
+  - Done: 2026-12-06
 
-- [ ] **07 — Server game loop and full game**
+- [x] **07 — Server game loop and full game**
   - Depends on: `05`, `06`
   - Deliverables: `server.py`, `tests/bot.py`
   - Done when: console `start` validates teams; game loop is the only state
@@ -80,6 +81,7 @@ done only when its acceptance criteria and tests pass.
     register and finish a game; `quit` broadcasts `server_closing`; T4, T6–T10,
     and T12 pass.
   - Spec: §3, §4, §5, §8.
+  - Done: 2026-12-06
 
 - [ ] **08 — Client connect and lobby screens**
   - Depends on: `06`; can run alongside `07`

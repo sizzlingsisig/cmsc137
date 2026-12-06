@@ -2,7 +2,7 @@
   "id": "survey-showdown-07",
   "seq": "07",
   "title": "Server game loop and full game",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [
     "05",
     "06"
@@ -32,7 +32,7 @@
     "tests/bot.py"
   ],
   "agent_id": null,
-  "started_at": null,
-  "completed_at": null,
-  "completion_summary": null
+  "started_at": "2026-12-06T06:05:26Z",
+  "completed_at": "2026-12-06T06:13:50Z",
+  "completion_summary": "Added console start/lobby transitions, timed question and reveal broadcasts, answer validation/acknowledgements, game-over/sudden-death/disconnect handling, rematches, and a configurable headless bot. Deterministic TCP integration tests cover full games and lifecycle paths; all 66 tests pass."
 }

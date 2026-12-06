@@ -22,8 +22,8 @@ reveals what each choice was worth and who picked it. The host runs the game fro
 | What you can evaluate | Evidence at client revision `030958a` |
 |---|---|
 | Protocol framing, lobby and game rules, scoring, and question-bank validation | Tickets 01–05 are complete. The project includes 12 authored questions. |
-| Connect, Lobby, Question, Reveal, and Game Over screens | Implemented. The test suite exercises the client over TCP with a scripted local peer. All 58 automated tests passed with a Tk display available. |
-| Hosting and multiplayer procedures below | These describe the [specified server](SPEC.md#5-server). This revision does not contain `server.py` (Tickets 06–07) or the headless bot. You can launch the client and run the tests now. Registration for a live game requires a running server. |
+| Connect, Lobby, Question, Reveal, and Game Over screens | Implemented. The client revision baseline had 58 passing automated tests with a Tk display available; the current full suite has 66 tests. |
+| Hosting and multiplayer procedures below | Tickets 06–07 provide the TCP server, lobby, and full game loop; `tests/bot.py` provides a headless client for server tests. The six-bot T1–T13 acceptance and GUI demo remain pending. |
 | Live acceptance | Ticket 08 awaits a two-client lobby check. Ticket 09 awaits a four-client 2v2 game and rematch. The six-bot 3v3 run and final T1–T13 acceptance review also remain outstanding. |
 
 ## Quick start
@@ -126,8 +126,7 @@ flowchart LR
 
 ## Hosting and console commands
 
-**Requires the server checkout** described in [Implementation status](#implementation-status).
-From its repository root, the specified launch command is:
+From the repository root, launch the server with:
 
 ```sh
 python server.py
@@ -175,10 +174,11 @@ From the repository root:
 python -m unittest discover -s tests -v
 ```
 
-No separate server process is needed for these tests. The client tests start a scripted
-TCP peer on localhost and exercise the Tk event loop. Run on a graphical desktop to
-include the GUI checks; inspect the summary for skipped tests on a headless machine.
-See [Implementation status](#implementation-status) for the recorded baseline.
+The server tests launch local server processes or use loopback sockets with a controlled
+clock; the client tests use a scripted TCP peer and exercise the Tk event loop. Run on a
+graphical desktop to include the GUI checks; inspect the summary for skipped tests on a
+headless machine. See [Implementation status](#implementation-status) for the recorded
+client baseline.
 
 ## Four-client demonstration and rematch
 

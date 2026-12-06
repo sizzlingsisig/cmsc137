@@ -2,7 +2,7 @@
   "id": "survey-showdown-06",
   "seq": "06",
   "title": "Server networking and lobby",
-  "status": "pending",
+  "status": "completed",
   "depends_on": [
     "02"
   ],
@@ -28,7 +28,7 @@
     "server.py"
   ],
   "agent_id": null,
-  "started_at": null,
-  "completed_at": null,
-  "completion_summary": null
+  "started_at": "2026-12-06T05:50:13Z",
+  "completed_at": "2026-12-06T05:58:34Z",
+  "completion_summary": "Implemented the TCP accept/reader/game-loop/console architecture, v1 registration and lobby flow, handshake expiry, fatal protocol handling, and console commands. Added five real-socket server tests; all 63 tests pass."
 }

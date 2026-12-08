@@ -6,10 +6,10 @@ import time
 import unittest
 from pathlib import Path
 
-import protocol
+import Hernia_CJ_LE4_2_protocol as protocol
 
 ROOT = Path(__file__).resolve().parents[1]
-SERVER = ROOT / "server.py"
+SERVER = ROOT / "Hernia_CJ_LE4_2_server.py"
 QUESTIONS = ROOT / "data" / "questions.json"
 
 

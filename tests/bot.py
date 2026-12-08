@@ -5,7 +5,7 @@ import threading
 import time
 from typing import Any
 
-import protocol
+import Hernia_CJ_LE4_2_protocol as protocol
 
 
 class BotError(Exception):

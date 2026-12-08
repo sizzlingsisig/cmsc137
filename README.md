@@ -1,218 +1,136 @@
 # Survey Showdown
 
-Survey Showdown is a two-team classroom game about predicting popular answers. Each player
-uses a Tkinter window to pick one of five answers. When time runs out, a survey board
-reveals what each choice was worth and who picked it. The host runs the game from a console.
+A two-team TCP survey game. Players predict the most popular answers to Filipino survey
+questions; the server reveals point values after every round. This repository is the CMSC 141
+Mini Project. `README.md` is the only documentation file — each code file also carries its
+owner's name at the top and short comments above each section.
 
-## Contents
+## Authors and files
 
-- [Implementation status](#implementation-status)
-- [Quick start](#quick-start)
-- [Playing and scoring](#playing-and-scoring)
-- [How messages travel](#how-messages-travel)
-- [Repository guide](#repository-guide)
-- [Hosting and console commands](#hosting-and-console-commands)
-- [Localhost and LAN setup](#localhost-and-lan-setup)
-- [Running the tests](#running-the-tests)
-- [Four-client demonstration and rematch](#four-client-demonstration-and-rematch)
-- [Troubleshooting](#troubleshooting)
-
-## Implementation status
-
-| What you can evaluate | Evidence at client revision `030958a` |
-|---|---|
-| Protocol framing, lobby and game rules, scoring, and question-bank validation | Tickets 01–05 are complete. The project includes 12 authored questions. |
-| Connect, Lobby, Question, Reveal, and Game Over screens | Implemented. The client revision baseline had 58 passing automated tests with a Tk display available; the current full suite has 70 tests. |
-| Hosting and multiplayer procedures below | Tickets 06–07 provide the TCP server, lobby, and full game loop. Ticket 10 adds headless coverage for T1–T4 and T6–T13, including a six-bot 3v3 game; T5 and GUI acceptance remain manual. |
-| Live acceptance | Ticket 08 awaits a two-client lobby check and Ticket 09 awaits a four-client 2v2 game and rematch. The manual GUI checks and final T1–T13 acceptance review remain outstanding. |
+| File | Owner | Role |
+|---|---|---|
+| `Sabandal_SP_LE4_2_client.py` | Sabandal SP | Tkinter player window, connection, UI queue |
+| `Aspera_EJ_LE4_2_game.py` | Aspera EJ | Lobby rules, timed rounds, scoring |
+| `Hernia_CJ_LE4_2_protocol.py` | Hernia CJ | JSON framing and socket send/receive helpers |
+| `Hernia_CJ_LE4_2_server.py` | Hernia CJ | Accept loop, reader threads, game loop, console |
+| `data/questions.json` | Team | 12 Filipino survey questions with 5 weighted options each |
+| `tests/` | Team | unittest suites and a headless bot |
 
 ## Quick start
 
-Use Python **3.10 or newer** with Tkinter and a graphical desktop. Python’s standard library
-provides all application and test dependencies. Open a checkout containing `client.py`
-(for example, the `feature/client-gameplay` revision). In a terminal, change to the
-repository root, the directory containing `SPEC.md` and `client.py`.
+Python 3.10 or newer with Tcl/Tk support is required. The project uses only the standard
+library.
 
 ```sh
 python --version
-python -m tkinter
+python -m tkinter          # close the test window
+python Hernia_CJ_LE4_2_server.py
 ```
 
-Close the Tk test window, then launch one player window:
+In a second terminal, start one player window:
 
 ```sh
-python client.py
+python Sabandal_SP_LE4_2_client.py
 ```
 
-The Connect screen defaults to IP `127.0.0.1` and port `5050`. Enter a unique name
-(1–16 characters after trimming, with no control characters). With a server listening,
-choose **Connect** to register and see the lobby. To exercise the client on its own,
-follow [Running the tests](#running-the-tests).
+The client defaults to `127.0.0.1:5050`. Enter a unique 1–16 character name and click
+**Connect**. Repeat in more terminals for more players.
 
 ## Playing and scoring
 
-1. **Lobby.** Pick blue Team A or red Team B. Each move must leave the team sizes within one
-   player of each other. The host can start when the teams are equal, each has at least one
-   player, and everyone has chosen a team.
+1. **Lobby.** Each player clicks **Team A** (blue) or **Team B** (red). A move may leave at
+   most a one-player difference. The host starts only when teams are equal, each has at least
+   one player, and everyone has chosen a team.
 2. **Question.** Seven questions are sampled without replacement. Each has five shuffled
-   choices with hidden point values. Each player has 15 seconds to submit one final pick.
-3. **Reveal.** The board shows all five answers in descending point order, the players who
-   chose each, round scores, and running totals. It stays up for five seconds. Every player's
-   pick counts, including teammates who picked the same answer.
-4. **Result.** The higher total wins. A tie after seven rounds triggers one unused
-   sudden-death question. A second tie is a draw.
+   answers with hidden point values. A player has 15 seconds for one final pick.
+3. **Reveal.** The board shows the five answers in descending point order, the players who
+   chose each, round points, and running totals. It stays up for five seconds. A missed or
+   late answer scores zero.
+4. **Result.** The higher total wins. A tie after seven rounds triggers one sudden-death
+   question from the unused pool; a second tie is a draw. If a team loses its last player,
+   the other team wins. With no players left, the game returns to the lobby.
 
-**Worked round.** Suppose the board values are 32, 28, 22, 12, and 6 (100 in total).
-Alice and Cara on Team A both picked the 32-point answer. Bob on Team B picked the
-22-point answer, and Dana missed the deadline. A earns **64** and B earns **22**.
-If the teams previously had 50 and 40, the reveal shows totals of **114** and **62**.
-The board's 100 points describe answer popularity; they do not cap what a team can earn.
+Each question's option values total 100. A team earns its chosen option's value once per
+player who picked it, so a team can score more than 100 in a round.
 
-A missed or late answer earns zero. A player who disconnects before scoring earns zero for
-that question; previously awarded points stay with the team. Play continues while both
-teams have players. If one team empties, the remaining team wins. With no players left,
-the game returns to the lobby.
+At Game Over, the host can type `start` for a rematch with the same teams and zeroed scores,
+or `lobby` to let players change teams.
 
-## How messages travel
+## Host console commands
 
-The diagram shows one client and the server design in the specification. Each connected
-player has their own TCP connection. Arrows trace an answer out and a reply back.
+Type these inside the running server terminal:
 
-```mermaid
-flowchart LR
-    subgraph Client
-        UI["Tk main thread"]
-        CR["Socket reader thread"]
-        CQ["Thread-safe UI queue"]
-        CR -->|enqueue| CQ
-        CQ -->|poll every 50 ms| UI
-    end
-    subgraph Server
-        Accept["Accept loop"] -->|starts one per client| SR["Reader thread"]
-        SR -->|enqueue| SQ["Inbound queue"]
-        Console["Host console thread"] --> SQ
-        SQ --> Game["Game loop: state, timers, sends"]
-    end
-    UI -->|answer over TCP| SR
-    Game -->|acknowledgement or broadcast over TCP| CR
-```
-
-- **Sockets and framing.** IPv4 TCP delivers an ordered stream of bytes. One read can
-  contain part of a message or several messages. The shared protocol helpers buffer bytes
-  and split on newline, decoding one UTF-8 JSON object per line (at most 4096 bytes before
-  the newline). Each object has a string `type`.
-- **Threads and queues.** Readers can wait for socket data without blocking the UI or
-  changing game state. Thread-safe queues pass parsed messages to their owner. Only the
-  client main thread touches Tk widgets and sends player actions. On the server the game
-  loop owns mutations and sends; the console thread enqueues host commands.
-- **Server authority.** A click sends a zero-based index, for example
-  `{"type":"answer","option":2}` for the third displayed choice. The connection identifies
-  the player. The server enforces its deadline, acknowledges accepted answers, and supplies
-  the reveal, scores, and next phase. The client countdown is a visual guide.
-
-## Repository guide
-
-| Path | Purpose |
+| Command | Purpose |
 |---|---|
-| [client.py](client.py) | Tkinter screens, connection lifecycle, reader and UI queue |
-| [game.py](game.py) | Question loading, lobby rules, timed rounds, and scoring |
-| [protocol.py](protocol.py) | JSON framing and shared socket send/receive helpers |
-| [data/questions.json](data/questions.json) | Survey prompts, options, and point values |
-| [tests/test_game.py](tests/test_game.py) | Question-bank and game-rule tests with a controlled clock |
-| [tests/test_protocol.py](tests/test_protocol.py) | Framing, size limits, and socket behavior |
-| [tests/bot.py](tests/bot.py) / [tests/test_integration.py](tests/test_integration.py) | Configurable headless clients and end-to-end TCP integration tests |
-| [tests/test_client.py](tests/test_client.py) | Client lifecycle, scripted TCP exchanges, and Tk screen tests |
-| [SPEC.md](SPEC.md) / [PROTOCOL.md](PROTOCOL.md) | Authoritative behavior, acceptance scenarios, and frozen v1 message definitions |
-| [AGENTS.md](AGENTS.md) / [TASKS.md](TASKS.md) | Contributor conventions, ticket dependencies, and completion criteria |
+| `help` | List the commands. |
+| `status` | Show phase, players, teams, and scores. |
+| `start` | Start a game, or rematch from Game Over. |
+| `lobby` | Return to team selection from Game Over. |
+| `quit` | Notify players, close connections, and stop the server. |
 
-## Hosting and console commands
+## Networking and message format
 
-From the repository root, launch the server with:
+Each player has one IPv4 TCP connection to the server. A frame is one UTF-8 JSON object per
+line, at most 4096 bytes before the newline, with a string `type`. All framing goes through
+`Hernia_CJ_LE4_2_protocol.py`. Sends wait up to one second for writability; the client allows
+five seconds to connect and the server allows ten seconds for `hello`.
+
+| Direction | Message types |
+|---|---|
+| Client → server | `hello` (version, name), `join_team` (team), `answer` (option index) |
+| Server → client | `welcome`, `lobby_state`, `question`, `answer_ack`, `reveal`, `game_over`, `player_left`, `error`, `server_closing` |
+
+The server owns names, teams, scores, and deadlines; client-supplied copies are ignored. In
+the server, reader threads only parse and enqueue messages. One game-loop thread is the only
+writer of game state and the only sender. In the client, one socket reader thread only pushes
+messages to a queue; Tk widgets are touched only on the main thread, which polls the queue
+every 50 ms.
+
+## Localhost and LAN
+
+**One computer.** Start the server once. Open one terminal per player and run the client with
+`127.0.0.1` and port `5050`.
+
+**Same LAN.** Start the server with its default `0.0.0.0` bind address. Give players the
+host's LAN IPv4 address and the listening port. On a player machine, `127.0.0.1` points back
+to that machine; `0.0.0.0` is only a server bind address. The host firewall must allow inbound
+TCP on the chosen port. Useful server options:
 
 ```sh
-python server.py
+python Hernia_CJ_LE4_2_server.py --host 127.0.0.1 --port 5050 --questions data/questions.json
 ```
 
-The documented options are `--host` (default `0.0.0.0`), `--port` (default `5050`), and
-`--questions` (default `data/questions.json`). For example, to listen only on this computer:
-
-```sh
-python server.py --host 127.0.0.1
-```
-
-Type the following **inside the running server console**:
-
-| Command | When and why |
-|---|---|
-| `help` | List available commands. |
-| `status` | Inspect the phase, connected players, teams, and scores. |
-| `start` | Start with equal, fully assigned teams; after Game Over, reset scores for a rematch with those teams. |
-| `lobby` | From Game Over, reset scores and return to team selection or admit new players. |
-| `quit` | Notify connected clients, close connections, and exit. |
-
-## Localhost and LAN setup
-
-**One computer.** Open one terminal for the server and a separate terminal for each
-player. Start the server once. In each player terminal run `python client.py`. Use
-`127.0.0.1`, the server's port, and a different player name in each window.
-
-**Multiple computers on one LAN.**
-
-1. Put the host and players on the same LAN. Run the server on the host with its
-   specified default bind address, `0.0.0.0`, which listens on all IPv4 interfaces.
-2. Find the host's LAN IPv4 address in the network settings for its active Wi-Fi or
-   Ethernet adapter. Give that address and the listening port to the players.
-3. On each player computer, open the client checkout and run `python client.py`. Enter
-   the **host's LAN address** in Server IP. On a player's computer, `127.0.0.1` points
-   back to that same computer. `0.0.0.0` is a server bind address.
-4. Register, choose teams, and compare rosters before the operator enters `start`.
-
-## Running the tests
-
-From the repository root:
+## Tests
 
 ```sh
 python -m unittest discover -s tests -v
 ```
 
-The server tests launch local server processes or use loopback sockets with a controlled
-clock; the client tests use a scripted TCP peer and exercise the Tk event loop. Run on a
-graphical desktop to include the GUI checks; inspect the summary for skipped tests on a
-headless machine. See [Implementation status](#implementation-status) for the recorded
-client baseline.
+The suite covers framing, game rules with a fake clock, server networking, Tk screens with a
+scripted peer, and headless bot games. Run on a graphical desktop for the GUI checks.
 
-## Four-client demonstration and rematch
+## Four-client demonstration
 
-Use this as the live acceptance checklist with the server and client revisions under
-evaluation. Allow about 2 minutes 20 seconds of timed play per seven-round game,
-plus registration, host commands, and any tiebreaker.
-
-1. Start one server and four client windows. Connect **Alice, Bob, Cara, Dana**. Assign
-   them in order to **A, B, A, B**. Check that each client highlights its own player
-   and shows both teams at 2v2.
-2. At the server console, enter `status`, then `start`. Verify that all four clients
-   show the same question and answer order and that points are hidden.
-3. Have Alice and Cara pick the same answer, Bob pick a different answer, and Dana
-   abstain. Check that submitted picks lock. At reveal, compare the four boards:
-   A should earn twice its chosen value, B should earn Bob's value, and Dana adds zero.
-4. Play through seven reveals. Compare picks, round awards, and running totals. Check the
-   announced winner, or play the sudden-death question if tied. Keep the windows open.
-5. From Game Over, enter `start` again. Complete a second game on the same connections.
-   Verify the same teams, a new Question 1, fresh answer controls, and totals starting
-   from zero. To demonstrate a tie deliberately, have corresponding players on opposing
-   teams choose identical answers throughout regulation.
-6. After the rematch, enter `lobby` to demonstrate team changes, then `quit` to end the
-   session. Record the revisions and observed results alongside the [acceptance tests](SPEC.md#9-acceptance-tests).
+1. Start the server and four clients named Alice, Bob, Cara, and Dana. Assign them A, B, A, B.
+   Each window should highlight its own player and show a 2v2 roster.
+2. In the server terminal, type `status`, then `start`. All four windows should show the same
+   question and answer order with values hidden.
+3. Have Alice and Cara pick the same answer, Bob pick a different answer, and Dana abstain.
+   At reveal, Team A should earn twice that answer's value, Team B should earn Bob's value,
+   and Dana should add zero.
+4. Play all seven rounds, then verify the winner or the sudden-death question. Keep the
+   windows open and type `start` again to replay with the same teams and reset totals.
+5. Type `lobby` to demonstrate team changes, then `quit` to end the session.
 
 ## Troubleshooting
 
 | Symptom | First check |
 |---|---|
-| Python cannot open a script | Run from the repository root. For a missing `server.py`, check the revision against [Implementation status](#implementation-status). |
-| Tk fails to import or open a window | Use a Python 3.10+ installation with Tcl/Tk support and an active graphical session. Retry `python -m tkinter`. |
-| Connection refused or timed out | Confirm the server is running and that both ends use the same IP destination and port. The client allows five seconds to establish TCP. |
-| Localhost works but LAN clients fail | Check the bind address, host LAN address, matching port, and whether the host firewall permits inbound TCP on that port for the classroom network. Ask the network administrator whether classroom Wi-Fi isolates devices. |
-| Port busy or invalid question file | Check for another listener or choose a free port with `--port` and enter it on every client. For a bank error, check the questions path and the field named in the validation error. |
-| Name rejected or game already in progress | Choose a distinct 1–16 character name; duplicates are case-insensitive. New players must wait for the host to return to Lobby. |
-| Team change or start refused | Alternate team assignments. A move may leave at most a one-player difference; starting requires equal teams, at least one on each, and everyone assigned. |
-| Pick locked or rejected near zero | Only the first timely answer counts. The server clock determines acceptance; wait for the reveal to confirm the recorded picks. |
+| Python cannot open a script | Run from the repository root and use the filenames above. |
+| Tk will not import or open | Use Python 3.10+ with Tcl/Tk and an active graphical session; retry `python -m tkinter`. |
+| Connection refused or timed out | Confirm the server is running and both ends use the same IP and port. |
+| Localhost works but LAN fails | Check the bind address, host LAN address, port, and firewall. |
+| Port busy or question bank error | Choose another `--port`, or check the path and field named in the validation error. |
+| Name rejected or game in progress | Use a distinct 1–16 character name; late joiners must wait for the host to return to Lobby. |
+| Team change or `start` refused | Alternate team picks; starting requires equal, nonempty teams and no unassigned players. |
+| Pick locked or rejected | Only the first timely answer counts; the server clock decides, the client clock is a guide. |

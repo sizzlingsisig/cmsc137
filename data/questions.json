@@ -1,134 +1,134 @@
 [
   {
     "id": 1,
-    "text": "Name something that gets tangled in a junk drawer.",
+    "text": "Ano ang pinakasikat na ulam sa Pilipinas?",
     "options": [
-      {"text": "Charging cables", "points": 36},
-      {"text": "Rubber bands", "points": 25},
-      {"text": "Ball of string", "points": 18},
-      {"text": "Necklaces", "points": 13},
-      {"text": "Measuring tape", "points": 8}
+      {"text": "Adobo", "points": 40},
+      {"text": "Sinigang", "points": 25},
+      {"text": "Lechon", "points": 15},
+      {"text": "Kare-kare", "points": 12},
+      {"text": "Mechado", "points": 8}
     ]
   },
   {
     "id": 2,
-    "text": "Name a sound that might wake you up before your alarm.",
+    "text": "Ano ang karaniwang meryenda ng mga Pilipino?",
     "options": [
-      {"text": "Barking dog", "points": 34},
-      {"text": "Garbage truck", "points": 27},
-      {"text": "Thunder", "points": 19},
-      {"text": "Crying baby", "points": 12},
-      {"text": "Birdsong", "points": 8}
+      {"text": "Pandesal", "points": 38},
+      {"text": "Chicharon", "points": 24},
+      {"text": "Turon", "points": 18},
+      {"text": "Halo-halo", "points": 12},
+      {"text": "Ukoy", "points": 8}
     ]
   },
   {
     "id": 3,
-    "text": "Name a topping people reach for at an ice cream bar.",
+    "text": "Ano ang karaniwang inumin sa mga handaan?",
     "options": [
-      {"text": "Chocolate syrup", "points": 40},
-      {"text": "Sprinkles", "points": 23},
-      {"text": "Chopped nuts", "points": 17},
-      {"text": "Whipped cream", "points": 11},
-      {"text": "Cherries", "points": 9}
+      {"text": "Softdrinks", "points": 35},
+      {"text": "Fruit juice", "points": 25},
+      {"text": "Tubig", "points": 20},
+      {"text": "Tsaa", "points": 12},
+      {"text": "Kape", "points": 8}
     ]
   },
   {
     "id": 4,
-    "text": "Name a place people check first when the TV remote disappears.",
+    "text": "Ano ang unang kulay na nasa bandera ng Pilipinas?",
     "options": [
-      {"text": "Between sofa cushions", "points": 36},
-      {"text": "On the coffee table", "points": 25},
-      {"text": "Under a blanket on the bed", "points": 18},
-      {"text": "On the kitchen counter", "points": 13},
-      {"text": "In a toy box", "points": 8}
+      {"text": "Pula", "points": 42},
+      {"text": "Asul", "points": 28},
+      {"text": "Puti", "points": 18},
+      {"text": "Dilaw", "points": 7},
+      {"text": "Berde", "points": 5}
     ]
   },
   {
     "id": 5,
-    "text": "Name something guests might bring to a backyard barbecue.",
+    "text": "Ano ang pinakasikat na hayop sa bahay sa Pilipinas?",
     "options": [
-      {"text": "Burgers", "points": 34},
-      {"text": "Potato salad", "points": 27},
-      {"text": "Lemonade", "points": 19},
-      {"text": "Folding chairs", "points": 12},
-      {"text": "Charcoal", "points": 8}
+      {"text": "Aso", "points": 35},
+      {"text": "Pusa", "points": 25},
+      {"text": "Manok", "points": 20},
+      {"text": "Kalabaw", "points": 12},
+      {"text": "Baka", "points": 8}
     ]
   },
   {
     "id": 6,
-    "text": "Name something people do while waiting for popcorn to finish popping.",
+    "text": "Ano ang larong pambata na madalas laruin sa labas?",
     "options": [
-      {"text": "Pick a movie", "points": 40},
-      {"text": "Melt butter", "points": 23},
-      {"text": "Get a bowl", "points": 17},
-      {"text": "Pour a drink", "points": 11},
-      {"text": "Count the seconds between pops", "points": 9}
+      {"text": "Tumbang preso", "points": 32},
+      {"text": "Piko", "points": 25},
+      {"text": "Luksong tinik", "points": 18},
+      {"text": "Sipa", "points": 15},
+      {"text": "Patintero", "points": 10}
     ]
   },
   {
     "id": 7,
-    "text": "Name something you might build out of sand at the beach.",
+    "text": "Ano ang pinakasikat na prutas sa Pilipinas?",
     "options": [
-      {"text": "Castle", "points": 36},
-      {"text": "Turtle", "points": 25},
-      {"text": "Mermaid", "points": 18},
-      {"text": "Volcano", "points": 13},
-      {"text": "Race car", "points": 8}
+      {"text": "Mangga", "points": 40},
+      {"text": "Saging", "points": 25},
+      {"text": "Pinya", "points": 15},
+      {"text": "Papaya", "points": 12},
+      {"text": "Atis", "points": 8}
     ]
   },
   {
     "id": 8,
-    "text": "Name something a passenger does to pass the time on a long car ride.",
+    "text": "Ano ang karaniwang sasakyang panglupa sa Pilipinas?",
     "options": [
-      {"text": "Sleep", "points": 34},
-      {"text": "Play a word game", "points": 27},
-      {"text": "Read a book", "points": 19},
-      {"text": "Sing along to music", "points": 12},
-      {"text": "Take photos", "points": 8}
+      {"text": "Jeepney", "points": 38},
+      {"text": "Bus", "points": 25},
+      {"text": "Taxi", "points": 15},
+      {"text": "Tren", "points": 12},
+      {"text": "Barko", "points": 10}
     ]
   },
   {
     "id": 9,
-    "text": "Name something a magician might pull out of a hat.",
+    "text": "Anong pagdiriwang ang pinakainabang sa Pilipinas?",
     "options": [
-      {"text": "Rabbit", "points": 40},
-      {"text": "Dove", "points": 23},
-      {"text": "Silk scarf", "points": 17},
-      {"text": "Bouquet of flowers", "points": 11},
-      {"text": "Playing card", "points": 9}
+      {"text": "Pasko", "points": 45},
+      {"text": "Bagong Taon", "points": 20},
+      {"text": "Araw ng Kalayaan", "points": 15},
+      {"text": "Semana Santa", "points": 12},
+      {"text": "Fiesta", "points": 8}
     ]
   },
   {
     "id": 10,
-    "text": "Name something people forget to pack for an overnight stay.",
+    "text": "Ano ang dala mo kapag umuulan?",
     "options": [
-      {"text": "Toothbrush", "points": 36},
-      {"text": "Phone charger", "points": 25},
-      {"text": "Pajamas", "points": 18},
-      {"text": "Deodorant", "points": 13},
-      {"text": "Contact lens case", "points": 8}
+      {"text": "Payong", "points": 45},
+      {"text": "Raincoat", "points": 25},
+      {"text": "Tsinelas", "points": 15},
+      {"text": "Sapatos", "points": 10},
+      {"text": "Wala", "points": 5}
     ]
   },
   {
     "id": 11,
-    "text": "Name a smell that makes people stop outside a bakery.",
+    "text": "Ano ang pinakasikat na panghimagas sa Pilipinas?",
     "options": [
-      {"text": "Cinnamon rolls", "points": 34},
-      {"text": "Garlic bread", "points": 27},
-      {"text": "Chocolate brownies", "points": 19},
-      {"text": "Lemon cake", "points": 12},
-      {"text": "Coconut macaroons", "points": 8}
+      {"text": "Halo-halo", "points": 42},
+      {"text": "Leche flan", "points": 23},
+      {"text": "Kakanin", "points": 15},
+      {"text": "Ice cream", "points": 12},
+      {"text": "Keyk", "points": 8}
     ]
   },
   {
     "id": 12,
-    "text": "Name something that gets passed around at family game night.",
+    "text": "Ano ang unang ginagawa mo pagkagising?",
     "options": [
-      {"text": "Dice", "points": 40},
-      {"text": "Deck of cards", "points": 23},
-      {"text": "Snack bowl", "points": 17},
-      {"text": "Score sheet", "points": 11},
-      {"text": "Sand timer", "points": 9}
+      {"text": "Maghugas ng mukha", "points": 30},
+      {"text": "Almusal", "points": 28},
+      {"text": "Magkape", "points": 20},
+      {"text": "Mag-ehersisyo", "points": 12},
+      {"text": "Tumingin sa phone", "points": 10}
     ]
   }
 ]

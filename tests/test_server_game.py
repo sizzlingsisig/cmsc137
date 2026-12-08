@@ -2,8 +2,8 @@ import threading
 import time
 import unittest
 
-from game import load_questions
-from server import Server
+from Aspera_EJ_LE4_2_game import load_questions
+from Hernia_CJ_LE4_2_server import Server
 from tests.bot import Bot
 
 
@@ -96,9 +96,11 @@ class ServerGameTests(unittest.TestCase):
             self.bob.wait_for("acknowledgements_received", number)
 
             if number == 1:
+                # Both bots already picked, so the window closed early and the
+                # reveal began before this duplicate can be processed.
                 self.alice.send({"type": "answer", "option": 0})
                 self.alice.wait_for("errors_received", 1)
-                self.assertEqual(self.alice.errors[0]["code"], "already_answered")
+                self.assertEqual(self.alice.errors[0]["code"], "not_accepting_answers")
 
             self.clock.advance(15)
             self.alice.wait_for("reveals_received", number)

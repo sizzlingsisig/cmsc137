@@ -7,8 +7,8 @@ import tkinter as tk
 import unittest
 from unittest.mock import Mock, patch
 
-import protocol
-from client import Client, _endpoint, _read
+import Hernia_CJ_LE4_2_protocol as protocol
+from Sabandal_SP_LE4_2_client import Client, _endpoint, _read
 
 
 class NetworkTests(unittest.TestCase):
@@ -209,7 +209,7 @@ class LobbySessionTests(unittest.TestCase):
     def test_gameplay_send_failure(self):
         self.register()
         self.question()
-        with patch("protocol.send_message", side_effect=protocol.SendTimeout("Send timed out")):
+        with patch("Hernia_CJ_LE4_2_protocol.send_message", side_effect=protocol.SendTimeout("Send timed out")):
             self.client.buttons[0].invoke()
         self.assertEqual(self.client.state, "offline")
         self.assertEqual(self.client.notice.get(), "Send timed out")

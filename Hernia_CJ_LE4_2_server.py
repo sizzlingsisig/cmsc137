@@ -1,3 +1,4 @@
+# Hernia CJ — Mini Project — server role
 """Authoritative TCP server for Survey Showdown."""
 
 import argparse
@@ -11,16 +12,33 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Callable
 
-import protocol
-from game import Game, GameError, load_questions
+import Hernia_CJ_LE4_2_protocol as protocol
+from Aspera_EJ_LE4_2_game import Game, GameError, load_questions
 
+# Deadlines: 10s handshake, 0.2s accept poll, 0.1s loop fallback.
 HANDSHAKE_SECONDS = 10
 ACCEPT_TIMEOUT = 0.2
 LOOP_TIMEOUT = 0.1
 
+# One logger shared by the accept, game, and console threads.
 logger = logging.getLogger("survey_showdown.server")
 
 
+# Validate a trimmed name without touching the socket.
+def _name_problem(name: str) -> str | None:
+    """Return the rule a trimmed name breaks, or None when it is valid."""
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        return "name must be valid UTF-8"
+    if not 1 <= len(name) <= 16 or any(unicodedata.category(char) == "Cc" for char in name):
+        return "name must be 1-16 characters without controls"
+    return None
+
+
+# One reader thread per client:
+# 1. Queue each parsed message with its socket.
+# 2. Queue a disconnect on EOF, bad framing, or socket error.
 def _read_client(
     sock: socket.socket,
     events: queue.Queue[tuple[str, socket.socket | None, Any]],
@@ -38,7 +56,12 @@ def _read_client(
         events.put(("disconnect", sock, str(exc)))
 
 
+# Accept loop plus a game loop; readers only enqueue events.
 class Server:
+    # Prepare shared state and bind the listener:
+    # 1. Store questions, clock, and the event queue.
+    # 2. Track clients and handshake deadlines.
+    # 3. Bind with SO_REUSEADDR and set a short accept timeout.
     def __init__(
         self,
         host: str,
@@ -63,6 +86,10 @@ class Server:
             self.listener.close()
             raise
 
+    # Run the accept loop:
+    # 1. Start the game and console threads.
+    # 2. Accept clients and spawn a reader for each.
+    # 3. On shutdown, close the listener and join the game thread.
     def serve_forever(self) -> None:
         game_thread = threading.Thread(target=self._game_loop, name="game-loop")
         console_thread = threading.Thread(
@@ -81,7 +108,7 @@ class Server:
                 except OSError:
                     if not self.stopping.is_set():
                         logger.exception("Accept loop failed")
-                        self.events.put(("command", None, "quit"))
+                        self._queue_quit()
                     break
 
                 self.events.put(("accepted", client, (address, time.monotonic())))
@@ -92,13 +119,14 @@ class Server:
                     daemon=True,
                 ).start()
         except KeyboardInterrupt:
-            self.events.put(("command", None, "quit"))
+            self._queue_quit()
         finally:
             if not self.stopping.is_set():
-                self.events.put(("command", None, "quit"))
+                self._queue_quit()
             self.listener.close()
             game_thread.join()
 
+    # Sole owner of game state: handle events, expire handshakes, advance timers.
     def _game_loop(self) -> None:
         self.game = Game(clock=self.clock, questions=self.questions)
         while not self.stopping.is_set():
@@ -112,6 +140,7 @@ class Server:
             if not self.stopping.is_set():
                 self._tick_game()
 
+    # Sleep until the earliest handshake or phase deadline.
     def _next_wait(self) -> float:
         waits = [
             max(0.0, deadline - time.monotonic())
@@ -124,6 +153,7 @@ class Server:
             waits.append(max(0.0, game.reveal_until - game.clock()))
         return min([LOOP_TIMEOUT, *waits])
 
+    # Broadcast any phase transition reported by the game.
     def _tick_game(self) -> None:
         game = self._game()
         transition = game.tick()
@@ -133,15 +163,9 @@ class Server:
             logger.info("Question %s revealed", game.question_number)
             self._broadcast({"type": "reveal", **game.reveal_state()})
         elif transition == "game_over":
-            result = game.game_over_state()
-            logger.info(
-                "Game over: winner=%s reason=%s scores=%s",
-                result["winner"],
-                result["reason"],
-                result["scores"],
-            )
-            self._broadcast({"type": "game_over", **result})
+            self._announce_game_over(game.game_over_state())
 
+    # Send the current question to every registered player.
     def _broadcast_question(self) -> None:
         state = self._game().question_state()
         logger.info(
@@ -151,30 +175,45 @@ class Server:
         )
         self._broadcast({"type": "question", **state})
 
+    # Log and broadcast the final result.
+    def _announce_game_over(self, result: dict[str, Any]) -> None:
+        logger.info(
+            "Game over: winner=%s reason=%s scores=%s",
+            result["winner"],
+            result["reason"],
+            result["scores"],
+        )
+        self._broadcast({"type": "game_over", **result})
+
+    # Route accepts, messages, protocol errors, disconnects, and commands.
     def _handle_event(self, event: tuple[str, socket.socket | None, Any]) -> None:
-        kind, client, detail = event
-        if kind == "accepted":
+        event_type, client, event_data = event
+        if event_type == "accepted":
             assert client is not None
-            address, accepted_at = detail
+            address, accepted_at = event_data
             self.clients[client] = None
             self.handshake_deadlines[client] = accepted_at + HANDSHAKE_SECONDS
             logger.info("Connection accepted from %s", address)
             if time.monotonic() >= self.handshake_deadlines[client]:
                 self._remove_client(client, broadcast=False)
-        elif kind == "message":
+        elif event_type == "message":
             assert client is not None
-            self._handle_message(client, detail)
-        elif kind == "protocol_error":
+            self._handle_message(client, event_data)
+        elif event_type == "protocol_error":
             assert client is not None
-            code, message = detail
+            error_code, message = event_data
             logger.warning("Protocol error from %s: %s", self._peer(client), message)
-            self._send_error(client, code, message, fatal=True)
-        elif kind == "disconnect":
+            self._send_error(client, error_code, message, fatal=True)
+        elif event_type == "disconnect":
             assert client is not None
             self._remove_client(client)
-        elif kind == "command":
-            self._handle_command(detail)
+        elif event_type == "command":
+            self._handle_command(event_data)
 
+    # Validate message order:
+    # 1. Ignore unknown sockets and expired handshakes.
+    # 2. Require hello as the first message.
+    # 3. Route later messages by type.
     def _handle_message(self, client: socket.socket, message: dict[str, Any]) -> None:
         if client not in self.clients:
             return
@@ -206,6 +245,10 @@ class Server:
                 fatal=False,
             )
 
+    # Register a new player:
+    # 1. Validate version and name.
+    # 2. Ask the game for an id; reject duplicates.
+    # 3. Send welcome and refresh everyone else's lobby.
     def _register(self, client: socket.socket, message: dict[str, Any]) -> None:
         if type(message.get("version")) is not int or message["version"] != 1:
             self._send_error(client, "bad_version", "protocol version must be 1", True)
@@ -216,18 +259,9 @@ class Server:
             self._send_error(client, "bad_name", "name must be a string", True)
             return
         name = name.strip()
-        try:
-            name.encode("utf-8")
-        except UnicodeEncodeError:
-            self._send_error(client, "bad_name", "name must be valid UTF-8", True)
-            return
-        if (
-            not 1 <= len(name) <= 16
-            or any(unicodedata.category(char) == "Cc" for char in name)
-        ):
-            self._send_error(
-                client, "bad_name", "name must be 1-16 characters without controls", True
-            )
+        problem = _name_problem(name)
+        if problem is not None:
+            self._send_error(client, "bad_name", problem, True)
             return
 
         game = self._game()
@@ -253,6 +287,7 @@ class Server:
         )
         self._broadcast_lobby(exclude=client)
 
+    # Apply a team move and rebroadcast only if it changed.
     def _join_team(self, client: socket.socket, message: dict[str, Any]) -> None:
         player_id = self.clients[client]
         assert player_id is not None
@@ -272,6 +307,7 @@ class Server:
             logger.info("Player moved: id=%s team=%s", player.id, player.team)
             self._broadcast_lobby()
 
+    # Let the game validate the pick, then acknowledge or reject it.
     def _answer(self, client: socket.socket, message: dict[str, Any]) -> None:
         player_id = self.clients[client]
         assert player_id is not None
@@ -285,6 +321,10 @@ class Server:
         logger.info("Player answered: id=%s option=%s", player_id, option)
         self._send(client, {"type": "answer_ack", "option": option})
 
+    # Console commands:
+    # 1. help and status print information.
+    # 2. start and lobby change the game and broadcast.
+    # 3. quit notifies clients and stops the loop.
     def _handle_command(self, command: str) -> None:
         command = command.strip().casefold()
         if not command:
@@ -336,12 +376,14 @@ class Server:
         else:
             print(f"Unknown command: {command!r}. Type 'help' for commands.", flush=True)
 
+    # Send the roster snapshot to all or one excluded client.
     def _broadcast_lobby(self, exclude: socket.socket | None = None) -> None:
         self._broadcast(
             {"type": "lobby_state", "lobby": self._game().lobby_state()},
             exclude=exclude,
         )
 
+    # Send a message to registered clients only.
     def _broadcast(
         self, message: dict[str, Any], exclude: socket.socket | None = None
     ) -> None:
@@ -349,17 +391,21 @@ class Server:
             if player_id is not None and client is not exclude:
                 self._send(client, message)
 
+    # Reply with a coded error; fatal errors also close the socket.
     def _send_error(
-        self, client: socket.socket, code: str, message: str, fatal: bool
+        self, client: socket.socket, error_code: str, message: str, fatal: bool
     ) -> None:
-        logger.warning("Rejected message from %s: %s (%s)", self._peer(client), code, message)
+        logger.warning(
+            "Rejected message from %s: %s (%s)", self._peer(client), error_code, message
+        )
         self._send(
             client,
-            {"type": "error", "code": code, "message": message, "fatal": fatal},
+            {"type": "error", "code": error_code, "message": message, "fatal": fatal},
         )
         if fatal:
             self._remove_client(client)
 
+    # Send one frame, queueing a disconnect if the peer is gone.
     def _send(self, client: socket.socket, message: dict[str, Any]) -> None:
         try:
             protocol.send_message(client, message)
@@ -367,17 +413,22 @@ class Server:
             logger.warning("Send to %s failed: %s", self._peer(client), exc)
             self.events.put(("disconnect", client, None))
 
+    # Drop connections that never sent hello in time.
     def _expire_handshakes(self) -> None:
         now = time.monotonic()
-        expired = [
+        expired_clients = [
             client
             for client, deadline in self.handshake_deadlines.items()
             if now >= deadline
         ]
-        for client in expired:
+        for client in expired_clients:
             logger.info("Handshake timed out for %s", self._peer(client))
             self._remove_client(client, broadcast=False)
 
+    # Remove a client:
+    # 1. Clear it from the maps and close the socket.
+    # 2. Update the game roster.
+    # 3. Broadcast lobby, departure, or team-empty results.
     def _remove_client(
         self, client: socket.socket, broadcast: bool = True
     ) -> None:
@@ -393,6 +444,7 @@ class Server:
         if not was_registered or player_id is None:
             return
         game = self._game()
+        # Snapshot the phase to detect a game-over transition below.
         phase = game.phase
         player = game.remove_player(player_id)
         if player is not None:
@@ -413,31 +465,32 @@ class Server:
                     }
                 )
             if phase in ("question", "reveal") and game.phase == "game_over":
-                result = game.game_over_state()
-                logger.info(
-                    "Game over: winner=%s reason=%s scores=%s",
-                    result["winner"],
-                    result["reason"],
-                    result["scores"],
-                )
-                self._broadcast({"type": "game_over", **result})
+                self._announce_game_over(game.game_over_state())
 
+    # Readable address for logs, even after disconnect.
     def _peer(self, client: socket.socket) -> str:
         try:
             return str(client.getpeername())
         except OSError:
             return "disconnected client"
 
+    # Assert the game loop created the game before use.
     def _game(self) -> Game:
         assert self.game is not None
         return self.game
 
+    # Enqueue a quit command from the accept loop or console.
+    def _queue_quit(self) -> None:
+        self.events.put(("command", None, "quit"))
+
+    # Forward console lines to the game loop; EOF means quit.
     def _console_loop(self) -> None:
         for line in sys.stdin:
             self.events.put(("command", None, line))
-        self.events.put(("command", None, "quit"))
+        self._queue_quit()
 
 
+# argparse type for a valid TCP port.
 def _port(value: str) -> int:
     try:
         port = int(value)
@@ -448,6 +501,10 @@ def _port(value: str) -> int:
     return port
 
 
+# Start the server:
+# 1. Parse host, port, and question-bank options.
+# 2. Configure logging and load the validated bank.
+# 3. Bind and run the accept loop.
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Survey Showdown server")
     parser.add_argument("--host", default="0.0.0.0")
@@ -473,5 +530,6 @@ def main(argv: list[str] | None = None) -> int:
     return 0
 
 
+# Run only when launched as a script.
 if __name__ == "__main__":
     raise SystemExit(main())

@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from game import (
+from Aspera_EJ_LE4_2_game import (
     ANSWER_SECONDS,
     QUESTIONS_PER_GAME,
     REVEAL_SECONDS,
@@ -387,6 +387,49 @@ class GameRoundTests(unittest.TestCase):
         with self.assertRaises(GameError) as caught:
             self.game.answer(99, 0)
         self.assertEqual(caught.exception.code, "bad_field")
+
+    def test_all_players_answered_closes_window_early(self) -> None:
+        self.clock.now = self.game.answer_deadline - 10
+        self.game.answer(self.alice.id, self.option_index(self.game, 30))
+        self.assertEqual(self.game.answer_deadline, self.clock.now + 10)
+        self.game.answer(self.bob.id, self.option_index(self.game, 25))
+        self.assertEqual(self.game.answer_deadline, self.clock.now)
+        self.assertEqual(self.game.tick(), "reveal")
+        self.assertEqual(self.game.phase, "reveal")
+
+    def test_last_unanswered_player_leaving_closes_window_early(self) -> None:
+        game, (alice, bob, cara, dana) = self.started_game(
+            [("Alice", "A"), ("Bob", "B"), ("Cara", "A"), ("Dana", "B")]
+        )
+        high = self.option_index(game, 30)
+        low = self.option_index(game, 25)
+        self.clock.now = game.answer_deadline - 10
+        game.answer(alice.id, high)
+        game.answer(bob.id, low)
+        game.answer(cara.id, high)
+        self.assertEqual(game.answer_deadline, self.clock.now + 10)
+        game.remove_player(dana.id)
+        self.assertEqual(game.answer_deadline, self.clock.now)
+        self.assertEqual(game.tick(), "reveal")
+
+    def test_departed_answerer_does_not_close_window_early(self) -> None:
+        game, (alice, bob, cara, dana) = self.started_game(
+            [("Alice", "A"), ("Bob", "B"), ("Cara", "A"), ("Dana", "B")]
+        )
+        high = self.option_index(game, 30)
+        low = self.option_index(game, 25)
+        self.clock.now = game.answer_deadline - 10
+        game.answer(alice.id, high)
+        game.answer(bob.id, low)
+        game.answer(dana.id, low)
+        # Cara has not picked, so Alice leaving must keep the window open
+        # even though her stale pick stays in the answers map.
+        game.remove_player(alice.id)
+        self.assertEqual(game.answer_deadline, self.clock.now + 10)
+        # Cara's pick closes the window despite Alice's stale entry.
+        game.answer(cara.id, high)
+        self.assertEqual(game.answer_deadline, self.clock.now)
+        self.assertEqual(game.tick(), "reveal")
 
     def test_missing_and_same_team_answers_score_correctly_t6(self) -> None:
         game, (alice, bob, cara, dana) = self.started_game(

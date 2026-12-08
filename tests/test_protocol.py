@@ -2,7 +2,7 @@ import socket
 import unittest
 from unittest import mock
 
-import protocol
+import Hernia_CJ_LE4_2_protocol as protocol
 
 
 class FakeSocket:
@@ -99,13 +99,13 @@ class ProtocolTests(unittest.TestCase):
             right.close()
 
     def test_send_message_times_out(self) -> None:
-        with mock.patch("protocol.select.select", return_value=([], [], [])):
+        with mock.patch("Hernia_CJ_LE4_2_protocol.select.select", return_value=([], [], [])):
             with self.assertRaises(protocol.SendTimeout):
                 protocol.send_message(FakeSocket([]), {"type": "ping"})
 
     def test_send_message_reports_closed_socket(self) -> None:
         sock = FakeSocket([])
-        with mock.patch("protocol.select.select", return_value=([], [sock], [])):
+        with mock.patch("Hernia_CJ_LE4_2_protocol.select.select", return_value=([], [sock], [])):
             with mock.patch.object(sock, "sendall", side_effect=BrokenPipeError):
                 with self.assertRaises(protocol.ConnectionClosed):
                     protocol.send_message(sock, {"type": "ping"})

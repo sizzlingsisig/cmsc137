@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from typing import Any
 
-import protocol
-from game import load_questions
-from server import Server
+import Hernia_CJ_LE4_2_protocol as protocol
+from Aspera_EJ_LE4_2_game import load_questions
+from Hernia_CJ_LE4_2_server import Server
 from tests.bot import Bot
 
 ROOT = Path(__file__).resolve().parents[1]
